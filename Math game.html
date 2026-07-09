@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Math Mastery Academy</title>
+    <style>
+        body {
+            background-color: #f0fdf4;
+            font-family: 'Comic Sans MS', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .game-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 24px;
+            box-shadow: 0px 8px 0px #dcfce7;
+            border: 2px solid #bbf7d0;
+            text-align: center;
+            max-width: 540px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        h1 { color: #22c55e; font-size: 2rem; margin-top: 0; }
+        h2 { color: #374151; font-size: 1.3rem; margin: 10px 0; }
+        p { color: #4b5563; font-size: 1rem; line-height: 1.4; margin: 8px 0; }
+        
+        button {
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0px 4px 0px #16a34a;
+            margin: 5px;
+            transition: all 0.1s ease;
+        }
+        button:active { transform: translateY(4px); box-shadow: none; }
+        
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 8px; max-height: 320px; overflow-y: auto; padding-right: 5px; }
+        .level-btn { background-color: #3b82f6; box-shadow: 0px 4px 0px #2563eb; text-align: left; padding-left: 15px; margin: 2px 0; font-size: 0.95rem;}
+        .level-btn span { font-size: 0.75rem; display: block; color: #dbeafe; font-weight: normal; }
+        
+        .choice-btn { background-color: #fff; color: #374151; border: 2px solid #e5e7eb; box-shadow: 0px 4px 0px #cbd5e1; min-width: 65px; height: 65px; font-size: 1.5rem; border-radius: 16px; margin: 5px; }
+        
+        .math-token { width: 30px; height: 30px; background-color: #ef4444; border-radius: 50%; display: inline-block; margin: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .math-token.blue { background-color: #3b82f6; }
+        .math-token.star { background-color: #eab308; border-radius: 4px; transform: rotate(45deg); }
+        
+        /* Clear Fraction Blocks styling */
+        .fraction-block-row { display: flex; justify-content: center; gap: 8px; margin: 15px 0; }
+        .fraction-box { width: 50px; height: 50px; border: 3px solid #374151; border-radius: 10px; background-color: #e5e7eb; display: flex; justify-content: center; align-items: center; box-shadow: 0px 4px 0px #cbd5e1; }
+        .fraction-box.shaded { background-color: #ffc01e; box-shadow: 0px 4px 0px #d9a007; }
+
+        .division-arena { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 10px; width: 100%; }
+        .division-bowl { border: 3px solid #3b82f6; border-radius: 0 0 25px 25px; min-width: 80px; min-height: 50px; background: #eff6ff; padding: 8px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; }
+        
+        .controls-row { display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center; }
+        .progress-bar-container { background-color: #e5e7eb; border-radius: 10px; height: 12px; width: 100%; margin-bottom: 12px; overflow: hidden; }
+        .progress-bar { background-color: #22c55e; height: 100%; width: 0%; transition: width 0.2s ease; }
+        
+        .vertical-math { font-size: 2.2rem; font-family: monospace; text-align: right; display: inline-block; padding: 10px 25px; background: #f8fafc; border-radius: 12px; border: 2px solid #e5e7eb; line-height: 1.2; letter-spacing: 2px; }
+        .equation-row { display: flex; align-items: center; justify-content: center; gap: 15px; background: #f8fafc; padding: 12px; border-radius: 16px; border: 2px dashed #cbd5e1; width: 100%; box-sizing: border-box;}
+
+        /* Timetable Layout Design */
+        .timetable-box { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; max-height: 180px; overflow-y: auto; margin: 10px 0; padding: 5px; background: #fff; border: 2px solid #e5e7eb; border-radius: 12px; }
+        .table-card { background: #f1f5f9; padding: 6px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; color: #334155; border-bottom: 2px solid #cbd5e1; cursor: pointer; }
+        .table-card:hover { background: #e2e8f0; }
+        .table-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border: 3px solid #3b82f6; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 100; max-width: 280px; width: 100%; display: none; }
+        .table-popup h3 { margin: 0 0 10px 0; color: #3b82f6; }
+        .table-popup p { font-family: monospace; font-size: 1.1rem; margin: 4px 0; text-align: center; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 99; display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAY & TIMETABLE POPUP MAP -->
+    <div id="overlay" class="overlay" onclick="closeTablePopup()"></div>
+    <div id="table-popup" class="table-popup">
+        <h3 id="popup-title">Table of 2</h3>
+        <div id="popup-content" style="max-height: 250px; overflow-y: auto;"></div>
+        <button onclick="closeTablePopup()" style="background:#ef4444; box-shadow:0px 4px 0px #b91c1c; padding:6px 16px; font-size:0.9rem; margin-top:10px;">Close Chart</button>
+    </div>
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome-screen" class="game-container">
+        <h1>🦉 Math Mastery Prep</h1>
+        <p>Pass the 5th Grade paper challenge with flying colors! Study the lessons carefully.</p>
+        <button id="start-btn">Start Studying</button>
+    </div>
+
+    <!-- CURRICULUM MENU -->
+    <div id="menu-screen" class="game-container" style="display: none;">
+        <h1 style="color: #3b82f6; font-size: 1.6rem; margin-bottom:10px;">Select Your Target</h1>
+        <div class="menu-grid">
+            <button class="level-btn" onclick="showIntro(1)">Level 1: Shapes Matcher 🔺<span>Pre-Nursery Baseline</span></button>
+            <button class="level-btn" onclick="startQuizRoute(1)">📝 POP QUIZ A: Nursery Matcher</button>
+            <button class="level-btn" onclick="showIntro(2)">Level 2: Object Counting 🔴<span>Kindergarten Core</span></button>
+            <button class="level-btn" onclick="showIntro(3)">Level 3: Paper Addition ➕<span>Grade 1 Baseline</span></button>
+            <button class="level-btn" onclick="showIntro(4)">Level 4: Cross-Out Subtraction ➖<span>Grade 1 Standard</span></button>
+            <button class="level-btn" onclick="startQuizRoute(2)">📝 POP QUIZ B: Level 2-4 Review</button>
+            <button class="level-btn" onclick="showIntro(5)">Level 5: Skip Pattern Rows 🔢<span>Grade 2 Concept</span></button>
+            <button class="level-btn" onclick="showIntro(6)">Level 6: Column Math ⚡<span>Grade 3 Speed calculation</span></button>
+            <button class="level-btn" onclick="showIntro(7)">Level 7: Array Multiplication ✖️<span>Grade 3/4 Exam Prep</span></button>
+            <button class="level-btn" onclick="showIntro(8)">Level 8: Division Sharing ➗<span>Grade 4 Core</span></button>
+            <button class="level-btn" onclick="showIntro(9)">Level 9: Fraction Slices 🍰<span>Grade 5 Baseline</span></button>
+            <button class="level-btn" onclick="showIntro(10)">Level 10: Sign Operators Master 🧠<span>Grade 5 Capstone</span></button>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE EXPLANATION SCREEN -->
+    <div id="intro-screen" class="game-container" style="display: none;">
+        <h1 id="intro-title" style="color: #3b82f6; margin-bottom:8px;">📖 Lesson Lecture</h1>
+        <p id="intro-text" style="text-align: left; background: #f8fafc; padding: 12px; border-radius: 12px; border-left: 5px solid #3b82f6; font-size:0.95rem; margin-bottom:5px;"></p>
+        
+        <!-- Interactive Multi-table injection wrapper zone -->
+        <div id="timetable-zone" style="display:none; text-align:left;">
+            <p style="font-weight:bold; color:#1e40af; font-size:0.9rem; margin: 4px 0;">📊 Academy Study Guide (Tables 1 to 10):</p>
+            <div class="timetable-box">
+                <div class="table-card" onclick="openTable(1)">1 Times Table</div>
+                <div class="table-card" onclick="openTable(2)">2 Times Table</div>
+                <div class="table-card" onclick="openTable(3)">3 Times Table</div>
+                <div class="table-card" onclick="openTable(4)">4 Times Table</div>
+                <div class="table-card" onclick="openTable(5)">5 Times Table</div>
+                <div class="table-card" onclick="openTable(6)">6 Times Table</div>
+                <div class="table-card" onclick="openTable(7)">7 Times Table</div>
+                <div class="table-card" onclick="openTable(8)">8 Times Table</div>
+                <div class="table-card" onclick="openTable(9)">9 Times Table</div>
+                <div class="table-card" onclick="openTable(10)">10 Times Table</div>
+            </div>
+        </div>
+
+        <button onclick="launchActiveLevel()" style="background-color: #3b82f6; box-shadow: 0px 4px 0px #2563eb; margin-top:10px;">Understand! Let's Solve</button>
+    </div>
+
+    <!-- ACTIVE WORKING CANVAS -->
+    <div id="game-screen" class="game-container" style="display: none;">
+        <div class="controls-row">
+            <button class="control-btn" id="menu-back-btn" style="background:#ef4444; box-shadow:0px 4px 0px #b91c1c; padding:6px 12px; font-size:0.85rem;">Quit</button>
+            <span id="level-title-display" style="font-weight:bold; color:#3b82f6; font-size:1rem;"></span>
+            <span id="score-tracker" style="font-weight: bold; font-size: 1rem; color: #ff9600;">🔥 0/5</span>
+        </div>
+
+        <div class="progress-bar-container">
+            <div id="progress" class="progress-bar"></div>
+        </div>
+
+        <h2 id="question">Question Text...</h2>
+        <div id="visual-area" style="min-height: 110px; margin-bottom: 12px; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:5px; width:100%;"></div>
+        <div id="choices-area" style="display: flex; justify-content: center; flex-wrap: wrap; min-height: 55px; width:100%;"></div>
+    </div>
+
+    <!-- PROGRESS SUCCESS BANNER -->
+    <div id="win-screen" class="game-container" style="display: none;">
+        <h1 id="win-title">🏆 Stage Clear! 🏆</h1>
+        <p id="win-message">Excellent mental math skills demonstrated on screen!</p>
+        <button onclick="goToMenu()" style="background-color: #3b82f6; box-shadow: 0px 4px 0px #2563eb;">Continue Roadmap</button>
+    </div>
+
+    <script>
+        // 🦉 Authentic Duolingo Audio Assets Link Up
+        const audioCorrect = new Audio("https://res.cloudinary.com/dgd66v67g/video/upload/v1711200000/duolingo-correct.mp3");
+        const audioWrong = new Audio("https://res.cloudinary.com/dgd66v67g/video/upload/v1711200001/duolingo-wrong.mp3");
+
+        audioCorrect.preload = "auto";
+        audioWrong.preload = "auto";
+
+        function soundCorrect() {
+            audioCorrect.currentTime = 0;
+            audioCorrect.play().catch(e => console.log("Audio waiting for player interaction."));
+        }
+
+        function soundWrong() {
+            audioWrong.currentTime = 0; 
+            audioWrong.play().catch(e => console.log("Audio waiting for player interaction."));
+        }
+
+        function soundWin() {
+            audioCorrect.play().catch(e => {});
+        }
+
+        const welcomeScreen = document.getElementById("welcome-screen");
+        const menuScreen = document.getElementById("menu-screen");
+        const introScreen = document.getElementById("intro-screen");
+        const gameScreen = document.getElementById("game-screen");
+        const winScreen = document.getElementById("win-screen");
+        
+        const startBtn = document.getElementById("start-btn");
+        const menuBackBtn = document.getElementById("menu-back-btn");
+        const questionText = document.getElementById("question");
+        const visualArea = document.getElementById("visual-area");
+        const choicesArea = document.getElementById("choices-area");
+        const scoreTracker = document.getElementById("score-tracker");
+        const progressBar = document.getElementById("progress");
+        const levelTitleDisplay = document.getElementById("level-title-display");
+        
+        const introTitle = document.getElementById("intro-title");
+        const introText = document.getElementById("intro-text");
+        const winTitle = document.getElementById("win-title");
+        const winMessage = document.getElementById("win-message");
+        const timetableZone = document.getElementById("timetable-zone");
+
+        let currentLevel = 1;
+        let currentScore = 0;
+        let correctAnswer = 0;
+        let isQuizMode = false;
+        let quizType = 0;
+        const maxScore = 5;
+
+        const lessonsDB = {
+            1: { title: "🔺 Level 1: Shape Recognition", text: "Welcome to school! Look at the target name or geometry block. Find the identical shape choice among the options below to match them up correctly." },
+            2: { title: "🔴 Level 2: Real Object Counting", text: "Point at each circular disk systematically from left to right. Count the entire collection completely—the final number reached is your answer." },
+            3: { title: "➕ Level 3: Stacked Column Addition", text: "In primary school exams, arithmetic is stacked vertically with a '+' operator symbol on the left. Gather all the combined visual counter pieces to find the grand total value." },
+            4: { title: "➖ Level 4: Cross-Out Subtraction", text: "Subtraction means removing quantities. We show the starting pile, then a minus symbol, followed by the amount taken away. Deduct them to calculate what is remaining." },
+            5: { title: "🔢 Level 5: Skip Pattern Intervals", text: "Analyze the sequence entry step values closely. Deduce whether the gap increases uniformly by 2s or 5s, then apply that jump value to find the next blank." },
+            6: { title: "⚡ Level 6: Multi-Digit Stack Math", text: "Advanced double-digit calculation. Formulate columns for your units and tens positions, working carefully from right to left across the row." },
+            7: { title: "✖️ Level 7: Rows and Columns Multiplication", text: "Multiplication is simply repeated equal grouping. '3 × 4' translates to creating 3 distinct rows and allocating exactly 4 items inside every single row. Open the tables below to study your multiplication rules first!" },
+            8: { title: "➗ Level 8: Long Division Equal Sharing", text: "Division is sharing a large batch fairly into standard sets. Observe the total item inventory, distribute them equally across the blue bowls, and count how many fit in a single bowl." },
+            9: { title: "🍰 Level 9: Fraction Counting Blocks", text: "Fractions evaluate components of a whole structure. The total number of boxes is the bottom number (denominator); the yellow colored boxes represent the top number (numerator). Count them like addition items!" },
+            10: { title: "🧠 Level 10: Operator Sign Detective", text: "The ultimate capability test! Evaluate the relation between the input numbers and final totals to guess whether a +, -, or × sign fits into the missing slot." }
+        };
+
+        // 🌟 BROWSER AUDIO UNLOCK TRIGGER
+        startBtn.addEventListener("click", () => { 
+            // Play and pause audio file instantly on click to unlock browser sound channels permanently
+            audioCorrect.play().then(() => { audioCorrect.pause(); audioCorrect.currentTime = 0; }).catch(e=>{});
+            audioWrong.play().then(() => { audioWrong.pause(); audioWrong.currentTime = 0; }).catch(e=>{});
+            
+            welcomeScreen.style.display = "none"; 
+            menuScreen.style.display = "block"; 
+        });
+        
+        menuBackBtn.addEventListener("click", goToMenu);
+
+        function goToMenu() { gameScreen.style.display = "none"; winScreen.style.display = "none"; introScreen.style.display = "none"; menuScreen.style.display = "block"; isQuizMode = false;}
+
+        function showIntro(lvl) {
+            currentLevel = lvl;
+            isQuizMode = false;
+            menuScreen.style.display = "none";
+            introScreen.style.display = "block";
+            introTitle.innerText = lessonsDB[lvl].title;
+            introText.innerText = lessonsDB[lvl].text;
+            
+            if(lvl === 7) {
+                timetableZone.style.display = "block";
+            } else {
+                timetableZone.style.display = "none";
+            }
+        }
+
+        function openTable(num) {
+            document.getElementById("popup-title").innerText = `Table of ${num}`;
+            let rowsHtml = "";
+            for(let i = 1; i <= 10; i++) {
+                rowsHtml += `<p>${num} × ${i} = ${num * i}</p>`;
+            }
+            document.getElementById("popup-content").innerHTML = rowsHtml;
+            document.getElementById("overlay").style.display = "block";
+            document.getElementById("table-popup").style.display = "block";
+        }
+
+        function closeTablePopup() {
+            document.getElementById("overlay").style.display = "none";
+            document.getElementById("table-popup").style.display = "none";
+        }
+
+        function launchActiveLevel() {
+            introScreen.style.display = "none";
+            gameScreen.style.display = "block";
+            currentScore = 0;
+            scoreTracker.innerText = `🔥 ${currentScore}/${maxScore}`;
+            levelTitleDisplay.innerText = `Level ${currentLevel}`;
+            progressBar.style.width = "0%";
+            generateQuestion();
+        }
+
+        function startQuizRoute(typeNum) {
+            isQuizMode = true;
+            quizType = typeNum;
+            menuScreen.style.display = "none";
+            gameScreen.style.display = "block";
+            currentScore = 0;
+            scoreTracker.innerText = `📝 EXAM ${currentScore}/${maxScore}`;
+            levelTitleDisplay.innerText = "POP QUIZ";
+            progressBar.style.width = "0%";
+            generateQuestion();
+        }
+
+        function generateQuestion() {
+            visualArea.innerHTML = "";
+            choicesArea.innerHTML = "";
+            let options = [];
+
+            let workingLevel = isQuizMode ? (quizType === 1 ? 1 : Math.floor(Math.random() * 3) + 2) : currentLevel;
+
+            if (workingLevel === 1) {
+                let shapes = [ {n:'Triangle', g:'🔺'}, {n:'Square', g:'🟪'}, {n:'Circle', g:'🟡'} ];
+                let pick = shapes[Math.floor(Math.random() * shapes.length)];
+                questionText.innerText = `Find the matching item: ${pick.n}`;
+                if (!isQuizMode) visualArea.innerHTML = `<span style="font-size:3.5rem;">${pick.g}</span>`;
+                else questionText.innerText = `Pop Quiz: Select the matching label for ${pick.g}`;
+                correctAnswer = pick.n;
+                options = shapes.map(s => s.n);
+            }
+            else if (workingLevel === 2) {
+                correctAnswer = Math.floor(Math.random() * 5) + 3;
+                questionText.innerText = "Count the total number of objects:";
+                if (!isQuizMode) {
+                    for (let i = 0; i < correctAnswer; i++) visualArea.innerHTML += `<div class="math-token"></div>`;
+                } else {
+                    questionText.innerText = `Exam Prompt: Total count value of ${correctAnswer} disks is?`;
+                }
+            }
+            else if (workingLevel === 3) {
+                let n1 = Math.floor(Math.random() * 4) + 1;
+                let n2 = Math.floor(Math.random() * 4) + 1;
+                correctAnswer = n1 + n2;
+                questionText.innerText = "Solve the Vertical Paper Addition:";
+                
+                visualArea.innerHTML = `<div class="vertical-math">&nbsp;${n1}<br>+${n2}<br><span style='border-top:2px solid #374151;'>----</span></div>`;
+                
+                if (!isQuizMode) {
+                    let container = "<div style='width:100%; text-align:center; margin-top:10px;'>";
+                    for(let i=0; i<n1; i++) container += "<div class='math-token'></div>";
+                    container += " &nbsp;&nbsp; ";
+                    for(let i=0; i<n2; i++) container += "<div class='math-token blue'></div>";
+                    visualArea.innerHTML += container + "</div>";
+                }
+            }
+            else if (workingLevel === 4) {
+                let n1 = Math.floor(Math.random() * 4) + 6; 
+                let n2 = Math.floor(Math.random() * 3) + 1; 
+                correctAnswer = n1 - n2;
+                questionText.innerText = "Solve the Subtraction:";
+                
+                let rowHtml = "<div class='equation-row'><div>";
+                for(let i=0; i<n1; i++) rowHtml += "<div class='math-token'></div>";
+                rowHtml += `</div><div style='font-size:1.8rem; font-weight:bold; color:#ef4444;'> ➖ </div><div>`;
+                for(let i=0; i<n2; i++) rowHtml += "<div class='math-token' style='background:#cbd5e1; text-align:center; line-height:30px; color:white; font-weight:bold;'>X</div>";
+                rowHtml += "</div></div>";
+                
+                visualArea.innerHTML = rowHtml + `<p style='font-size:0.9rem; color:#ef4444; font-weight:bold; margin:5px 0;'>Take away the crossed out items. How many are left?</p>`;
+                
+                if(isQuizMode) {
+                    visualArea.innerHTML = `<div class='vertical-math'>&nbsp;${n1}<br>-${n2}<br>----</div>`;
+                }
+            }
+            else if (workingLevel === 5) {
+                let step = Math.random() > 0.5 ? 2 : 5;
+                let start = Math.floor(Math.random() * 3) + 1;
+                let sequence = [start, start + step, start + (step*2), start + (step*3)];
+                correctAnswer = sequence[3];
+                questionText.innerText = "Complete the missing sequence gap entry:";
+                visualArea.innerHTML = `<span style='font-size:1.8rem; font-weight:bold; letter-spacing:3px;'>${sequence[0]}, ${sequence[1]}, ${sequence[2]}, __?__</span>`;
+            }
+            else if (workingLevel === 6) {
+                let n1 = Math.floor(Math.random() * 30) + 20;
+                let n2 = Math.floor(Math.random() * 12) + 3;
+                let isAdd = Math.random() > 0.5;
+                correctAnswer = isAdd ? (n1 + n2) : (n1 - n2);
+                questionText.innerText = "Calculate the Vertical Stack Equations:";
+                visualArea.innerHTML = `<div class='vertical-math'>&nbsp;${n1}<br>${isAdd?'+':'-'}${n2}<br>----</div>`;
+            }
+            else if (workingLevel === 7) {
+                let n1 = Math.floor(Math.random() * 2) + 2; 
+                let n2 = Math.floor(Math.random() * 3) + 2; 
+                correctAnswer = n1 * n2;
+                questionText.innerText = `Solve the Array Grid Multiplication: ${n1} × ${n2}`;
+                
+                if(!isQuizMode) {
+                    let boxGrid = "<div style='display:flex; flex-direction:column; gap:5px;'>";
+                    for (let i = 0; i < n1; i++) {
+                        boxGrid += "<div>";
+                        for (let j = 0; j < n2; j++) boxGrid += "<div class='math-token star'></div>";
+                        boxGrid += "</div>";
+                    }
+                    visualArea.innerHTML = boxGrid + "</div>";
+                } else {
+                    visualArea.innerHTML = `<div class='vertical-math'>&nbsp;${n1}<br>×${n2}<br>----</div>`;
+                }
+            }
+            else if (workingLevel === 8) {
+                let bowlsCount = Math.floor(Math.random() * 2) + 2; 
+                correctAnswer = Math.floor(Math.random() * 2) + 2;
+                let totalItems = correctAnswer * bowlsCount;
+                questionText.innerText = `Solve the Long Division Group Sharing: ${totalItems} ÷ ${bowlsCount}`;
+                
+                let divisionLayout = "<div style='width:100%;'><div style='margin-bottom:8px;'>";
+                for(let i=0; i<totalItems; i++) divisionLayout += "<div class='math-token' style='background-color:#a855f7;'></div>";
+                divisionLayout += `</div><div class='division-arena'>`;
+                for(let b=0; b<bowlsCount; b++) {
+                    divisionLayout += `<div class='division-bowl'></div>`;
+                }
+                divisionLayout += "</div><p style='font-size:0.9rem; margin:5px 0; color:#3b82f6;'>Shared evenly into the bowls. How many land in each single bowl?</p></div>";
+                
+                visualArea.innerHTML = divisionLayout;
+            }
+            else if (workingLevel === 9) {
+                // 🛠️ REWORKED LEVEL 9 FRACTION SYSTEM: Distinct, Scannable Blocks
+                let totalSlices = Math.random() > 0.5 ? 3 : 4; 
+                let shadedSlices = Math.floor(Math.random() * (totalSlices - 1)) + 1;
+                
+                questionText.innerText = "What fraction of the total boxes is colored yellow?";
+                
+                let blockRowHtml = "<div class='fraction-block-row'>";
+                for(let i = 0; i < totalSlices; i++) {
+                    if(i < shadedSlices) {
+                        blockRowHtml += "<div class='fraction-box shaded'>⭐</div>";
+                    } else {
+                        blockRowHtml += "<div class='fraction-box'></div>";
+                    }
+                }
+                blockRowHtml += "</div>";
+                visualArea.innerHTML = blockRowHtml + `<p style='font-size:0.9rem; color:#4b5563;'>Count: (${shadedSlices} yellow boxes) out of (${totalSlices} total boxes)</p>`;
+                
+                correctAnswer = `${shadedSlices}/${totalSlices}`;
+                options = [`1/2`, `1/3`, `2/3`, `1/4`, `2/4`, `3/4`].filter((v,i,a) => a.indexOf(v)===i);
+                if(!options.includes(correctAnswer)) options.push(correctAnswer);
+            }
+            else if (workingLevel === 10) {
+                let n1 = Math.floor(Math.random() * 5) + 5;
+                let n2 = Math.floor(Math.random() * 3) + 2;
+                let ops = [ {s:'+', a: n1+n2}, {s:'-', a: n1-n2}, {s:'×', a: n1*n2} ];
+                let pick = ops[Math.floor(Math.random() * ops.length)];
+                correctAnswer = pick.s;
+                questionText.innerText = "Identify the correct missing mathematical operation sign:";
+                visualArea.innerHTML = `<span style='font-size:1.8rem; font-weight:bold;'>${n1} &nbsp; [ ? ] &nbsp; ${n2} = ${pick.a}</span>`;
+                options = ['+', '-', '×', '÷'];
+            }
+
+            if (options.length === 0) {
+                options = [correctAnswer];
+                while (options.length < 3) {
+                    let offset = Math.floor(Math.random() * 3) + 1;
+                    let altOption = Math.random() > 0.5 ? (Number(correctAnswer) + offset) : (Number(correctAnswer) - offset);
+                    if (!options.includes(altOption) && altOption >= 0) options.push(altOption);
+                }
+                options.sort(() => Math.random() - 0.5);
+            }
+
+            options.forEach(val => {
+                const btn = document.createElement("button");
+                btn.className = "choice-btn";
+                btn.innerText = val;
+                btn.onclick = () => checkAnswer(val);
+                choicesArea.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected) {
+            if (String(selected) === String(correctAnswer)) {
+                soundCorrect();
+                currentScore++;
+                
+                if (isQuizMode) scoreTracker.innerText = `📝 EXAM ${currentScore}/${maxScore}`;
+                else scoreTracker.innerText = `🔥 ${currentScore}/${maxScore}`;
+                
+                progressBar.style.width = ((currentScore / maxScore) * 100) + "%";
+                
+                if (currentScore >= maxScore) {
+                    soundWin();
+                    setTimeout(() => {
+                        gameScreen.style.display = "none";
+                        winScreen.style.display = "block";
+                        if(isQuizMode) {
+                            winTitle.innerText = "🎉 Quiz Certified! 🎉";
+                            winMessage.innerText = "Incredible accuracy! You proved you retain information perfectly without hints.";
+                        } else {
+                            winTitle.innerText = "🏆 Level Cleared! 🏆";
+                            winMessage.innerText = lessonsDB[currentLevel].title + " complete. Ready for evaluation.";
+                        }
+                    }, 400);
+                } else {
+                    setTimeout(generateQuestion, 400);
+                }
+            } else {
+                soundWrong();
+                choicesArea.style.transform = "translateX(6px)";
+                setTimeout(() => choicesArea.style.transform = "translateX(-6px)", 40);
+                setTimeout(() => choicesArea.style.transform = "translateX(0)", 80);
+            }
+        }
+    </script>
+</body>
+</html>
